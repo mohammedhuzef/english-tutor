@@ -66,14 +66,17 @@ export function LiveConversationView({
   sessionCompleteBanner,
 }: LiveConversationViewProps) {
   const isIdleOrEnded = lifecycle === 'idle' || lifecycle === 'ended';
-  const [hintText, setHintText] = useState<string | null>(null);
+  const activeScenarioKey =
+    subMode === 'topic' ? `topic:${selectedTopic.id}` : `roleplay:${selectedRolePlay.id}`;
+  const [hintState, setHintState] = useState<{ key: string; text: string } | null>(null);
+  const visibleHintText = hintState?.key === activeScenarioKey ? hintState.text : null;
 
   const handleRevealHint = () => {
     const sample =
       subMode === 'roleplay'
         ? `Try starting with: "${selectedRolePlay.usefulExpressions[0]}"`
         : `You could start with: "Usually I try to ${selectedTopic.keyVocabulary[0]}, because..."`;
-    setHintText(sample);
+    setHintState({ key: activeScenarioKey, text: sample });
     onSpeakText(sample);
   };
 
@@ -221,7 +224,7 @@ export function LiveConversationView({
                 className="btn btn-secondary"
                 style={{ padding: '6px 10px', fontSize: '0.8rem' }}
                 onClick={() => {
-                  setHintText(null);
+                  setHintState(null);
                   onNextQuestion();
                 }}
               >
@@ -235,7 +238,7 @@ export function LiveConversationView({
             {activeQuestion}
           </p>
 
-          {hintText && (
+          {visibleHintText && (
             <p
               role="status"
               style={{
@@ -247,7 +250,7 @@ export function LiveConversationView({
                 fontSize: '0.84rem',
               }}
             >
-              {hintText}
+              {visibleHintText}
             </p>
           )}
 

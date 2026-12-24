@@ -1,0 +1,100 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from './App.tsx';
+
+describe('VocaLoom App integration', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ aiConfigured: false, providerLabel: null, model: null }),
+      }),
+    );
+  });
+
+  afterEach(async () => {
+    await act(async () => {
+      root?.unmount();
+    });
+    container.remove();
+    vi.unstubAllGlobals();
+    window.localStorage.clear();
+  });
+
+  it('renders Assistant Tutor UI, switches all tabs, and processes Grammar Coach & Conversation flows', async () => {
+    root = createRoot(container);
+
+    await act(async () => {
+      root.render(<App />);
+    });
+
+    expect(container.textContent).toContain('VocaLoom');
+    expect(container.textContent).toContain('Aria');
+    expect(container.textContent).toContain('Offline Engine');
+
+    const tabs = () => Array.from(container.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
+
+    // 1. Test Conversation Friend (Assistant Talk) fallback turn
+    const fallbackOpen = () =>
+      Array.from(container.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('Fallback Input'),
+      );
+    expect(fallbackOpen()).toBeTruthy();
+
+    await act(async () => {
+      fallbackOpen()?.click();
+    });
+
+    const convSample = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('morning walks'),
+    );
+    expect(convSample).toBeTruthy();
+
+    await act(async () => {
+      convSample?.click();
+    });
+
+    expect(container.textContent).toContain('Aria · Tutor');
+    expect(container.textContent).toContain('You (Spoken)');
+
+    // 2. Test Grammar Coach tab and Retry Correction rendering
+    await act(async () => {
+      tabs().find((t) => t.textContent?.includes('Grammar Coach'))?.click();
+    });
+    expect(container.textContent).toContain('Spoken Grammar & Pronunciation Lab');
+
+    await act(async () => {
+      fallbackOpen()?.click();
+    });
+
+    const grammarSample = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes("Yesterday I didn't went"),
+    );
+    await act(async () => {
+      grammarSample?.click();
+    });
+
+    expect(container.textContent).toContain('Natural Corrected English');
+    expect(container.textContent).toContain("didn't go");
+    expect(container.textContent).toContain('Retry Correction');
+
+    // 3. Test Progress & CEFR and Level Check tabs render cleanly
+    await act(async () => {
+      tabs().find((t) => t.textContent?.includes('Progress & CEFR'))?.click();
+    });
+    expect(container.textContent).toContain('CEFR Proficiency Ladder');
+
+    await act(async () => {
+      tabs().find((t) => t.textContent?.includes('Level Check'))?.click();
+    });
+    expect(container.textContent).toContain('Voice-First CEFR Level Assessment');
+  });
+});

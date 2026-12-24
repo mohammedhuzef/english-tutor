@@ -503,10 +503,13 @@ export function App() {
       <HeaderBar
         activeView={activeView}
         onSelectView={(view) => {
+          if (view === activeView) return;
           setActiveView(view);
-          if (view !== 'conversation' && isListening) {
+          setRetryModeActive(false);
+          if (isListening) {
             stopListening(false);
           }
+          stopSpeaking();
         }}
         cefrLevel={profile.cefrLevel}
         streakDays={profile.currentStreakDays}
