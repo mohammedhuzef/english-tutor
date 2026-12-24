@@ -418,6 +418,49 @@ textarea {
   }
 }
 
+/* Assistant Tutor Studio Layout */
+.assistant-workspace {
+  display: grid;
+  grid-template-columns: minmax(310px, 375px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.assistant-dock {
+  position: sticky;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.assistant-main-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Dialogue Bubbles (Assistant vs Learner) */
+.dialogue-bubble-tutor {
+  align-self: flex-start;
+  max-width: 90%;
+  padding: 13px 16px;
+  border-radius: 18px 18px 18px 6px;
+  background: rgba(25, 34, 76, 0.92);
+  border: 1px solid rgba(129, 140, 248, 0.34);
+  box-shadow: 0 10px 26px rgba(4, 7, 22, 0.36);
+}
+
+.dialogue-bubble-learner {
+  align-self: flex-end;
+  max-width: 86%;
+  padding: 12px 16px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(15, 118, 110, 0.2);
+  border: 1px solid rgba(45, 212, 191, 0.38);
+}
+
 /* Grids & responsive helpers */
 .grid-two {
   display: grid;
@@ -427,17 +470,23 @@ textarea {
 
 .grid-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
 }
 
 .grid-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 14px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 980px) {
+  .assistant-workspace {
+    grid-template-columns: 1fr;
+  }
+  .assistant-dock {
+    position: static;
+  }
   .grid-two {
     grid-template-columns: 1fr;
   }

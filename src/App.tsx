@@ -560,118 +560,139 @@ export function App() {
         </div>
       )}
 
-      <VoiceControlsBar
-        isListening={isListening}
-        isPaused={lifecycle === 'paused'}
-        onToggleListening={handleToggleListening}
-        tutorVoiceEnabled={profile.tutorVoiceEnabled}
-        onToggleTutorVoice={() =>
-          updateProfile({ tutorVoiceEnabled: !profile.tutorVoiceEnabled })
-        }
-        voices={voices}
-        selectedVoiceUri={profile.preferredVoiceUri}
-        onSelectVoice={(uri) => updateProfile({ preferredVoiceUri: uri })}
-        onPreviewVoice={() =>
-          speak(`Hi ${profile.name}! I am ready to practice clear, confident English with you.`)
-        }
-        playbackSpeed={profile.playbackSpeed}
-        onChangeSpeed={(rate) => updateProfile({ playbackSpeed: rate })}
-        difficulty={profile.difficulty}
-        onChangeDifficulty={(tier) => updateProfile({ difficulty: tier })}
-        locale={profile.preferredLocale}
-        onChangeLocale={(loc) => updateProfile({ preferredLocale: loc })}
-      />
+      <main id="main-studio">
+        {showVoiceStage ? (
+          <div className="assistant-workspace">
+            <aside className="assistant-dock" aria-label="Voice Assistant Controls">
+              <AcousticOrb
+                isListening={isListening}
+                isSpeaking={isSpeaking}
+                sessionLifecycle={activeView === 'conversation' ? lifecycle : 'idle'}
+                liveCaption={liveCaption}
+                tutorActiveText={tutorActiveText}
+                speechSupported={recognitionSupported}
+                onToggleListening={handleToggleListening}
+                onCommitSpeechNow={flushUtterance}
+                onStopSpeaking={() => {
+                  stopSpeaking();
+                  if (recognitionSupported && activeView === 'conversation' && lifecycle === 'active') {
+                    startListening();
+                  }
+                }}
+                onOpenFallback={() => setFallbackOpen(true)}
+                primaryPromptLabel={
+                  activeView === 'coach'
+                    ? retryModeActive
+                      ? 'Tap orb and speak the corrected sentence'
+                      : 'Tap orb (or press M) for spoken grammar coaching'
+                    : activeView === 'assessment'
+                      ? 'Tap orb to record your placement answer'
+                      : 'Tap orb (or press M) to talk with Aria'
+                }
+              />
 
-      <main id="main-studio" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-        {showVoiceStage && (
-          <AcousticOrb
-            isListening={isListening}
-            isSpeaking={isSpeaking}
-            sessionLifecycle={activeView === 'conversation' ? lifecycle : 'idle'}
-            liveCaption={liveCaption}
-            tutorActiveText={tutorActiveText}
-            speechSupported={recognitionSupported}
-            onToggleListening={handleToggleListening}
-            onCommitSpeechNow={flushUtterance}
-            onStopSpeaking={() => {
-              stopSpeaking();
-              if (recognitionSupported && activeView === 'conversation' && lifecycle === 'active') {
-                startListening();
-              }
-            }}
-            onOpenFallback={() => setFallbackOpen(true)}
-            primaryPromptLabel={
-              activeView === 'coach'
-                ? retryModeActive
-                  ? 'Tap orb and speak the corrected sentence'
-                  : 'Tap orb (or press M) to speak for grammar & pronunciation coaching'
-                : activeView === 'assessment'
-                  ? 'Tap orb to record your assessment answer'
-                  : 'Tap orb (or press M) to speak with your Conversation Friend'
-            }
-          />
-        )}
+              <VoiceControlsBar
+                compactDock
+                isListening={isListening}
+                isPaused={lifecycle === 'paused'}
+                onToggleListening={handleToggleListening}
+                tutorVoiceEnabled={profile.tutorVoiceEnabled}
+                onToggleTutorVoice={() =>
+                  updateProfile({ tutorVoiceEnabled: !profile.tutorVoiceEnabled })
+                }
+                voices={voices}
+                selectedVoiceUri={profile.preferredVoiceUri}
+                onSelectVoice={(uri) => updateProfile({ preferredVoiceUri: uri })}
+                onPreviewVoice={() =>
+                  speak(`Hi ${profile.name}! I am Aria, ready to practice English with you.`)
+                }
+                playbackSpeed={profile.playbackSpeed}
+                onChangeSpeed={(rate) => updateProfile({ playbackSpeed: rate })}
+                difficulty={profile.difficulty}
+                onChangeDifficulty={(tier) => updateProfile({ difficulty: tier })}
+                locale={profile.preferredLocale}
+                onChangeLocale={(loc) => updateProfile({ preferredLocale: loc })}
+              />
+            </aside>
 
-        {activeView === 'conversation' && (
-          <LiveConversationView
-            subMode={subMode}
-            onChangeSubMode={(mode) => {
-              setSubMode(mode);
-              setActiveQuestion(
-                mode === 'topic' ? selectedTopic.starterQuestion : selectedRolePlay.openingLine,
-              );
-            }}
-            selectedTopic={selectedTopic}
-            onSelectTopic={(topic) => {
-              setSelectedTopic(topic);
-              setActiveQuestion(topic.starterQuestion);
-              setQuestionCursor(0);
-            }}
-            selectedRolePlay={selectedRolePlay}
-            onSelectRolePlay={(rp) => {
-              setSelectedRolePlay(rp);
-              setActiveQuestion(rp.openingLine);
-              setQuestionCursor(0);
-            }}
-            lifecycle={lifecycle}
-            elapsedSeconds={elapsedSeconds}
-            turns={turns}
-            activeQuestion={activeQuestion}
-            onStartSession={handleStartConversationSession}
-            onPauseSession={handlePauseSession}
-            onResumeSession={handleResumeSession}
-            onEndSession={handleEndSession}
-            onReplayQuestion={() => speak(activeQuestion)}
-            onNextQuestion={handleNextQuestion}
-            sessionCompleteBanner={sessionCompleteBanner}
-          />
-        )}
+            <div className="assistant-main-pane">
+              {activeView === 'conversation' && (
+                <LiveConversationView
+                  subMode={subMode}
+                  onChangeSubMode={(mode) => {
+                    setSubMode(mode);
+                    setActiveQuestion(
+                      mode === 'topic' ? selectedTopic.starterQuestion : selectedRolePlay.openingLine,
+                    );
+                  }}
+                  selectedTopic={selectedTopic}
+                  onSelectTopic={(topic) => {
+                    setSelectedTopic(topic);
+                    setActiveQuestion(topic.starterQuestion);
+                    setQuestionCursor(0);
+                  }}
+                  selectedRolePlay={selectedRolePlay}
+                  onSelectRolePlay={(rp) => {
+                    setSelectedRolePlay(rp);
+                    setActiveQuestion(rp.openingLine);
+                    setQuestionCursor(0);
+                  }}
+                  lifecycle={lifecycle}
+                  elapsedSeconds={elapsedSeconds}
+                  turns={turns}
+                  activeQuestion={activeQuestion}
+                  onStartSession={handleStartConversationSession}
+                  onPauseSession={handlePauseSession}
+                  onResumeSession={handleResumeSession}
+                  onEndSession={handleEndSession}
+                  onReplayQuestion={() => speak(activeQuestion)}
+                  onNextQuestion={handleNextQuestion}
+                  sessionCompleteBanner={sessionCompleteBanner}
+                />
+              )}
 
-        {activeView === 'coach' && (
-          <GrammarCoachView
-            analysis={latestCoachAnalysis}
-            isListening={isListening}
-            retryModeActive={retryModeActive}
-            retryEvaluation={retryEvaluation}
-            onStartRetry={() => {
-              if (!latestCoachAnalysis) return;
-              setRetryModeActive(true);
-              setRetryEvaluation(null);
-              if (recognitionSupported) {
-                armListeningAfterTutorSpeech();
-              }
-              speak(`Try repeating: ${latestCoachAnalysis.retryTargetSentence}`);
-            }}
-            onCancelRetry={() => setRetryModeActive(false)}
-            onSpeakText={(text, slow) =>
-              speak(text, slow ? Math.max(0.75, profile.playbackSpeed - 0.18) : undefined)
-            }
-            onSaveCoachSession={handleSaveCoachSession}
-            coachHistory={coachHistory}
-          />
-        )}
+              {activeView === 'coach' && (
+                <GrammarCoachView
+                  analysis={latestCoachAnalysis}
+                  isListening={isListening}
+                  retryModeActive={retryModeActive}
+                  retryEvaluation={retryEvaluation}
+                  onStartRetry={() => {
+                    if (!latestCoachAnalysis) return;
+                    setRetryModeActive(true);
+                    setRetryEvaluation(null);
+                    if (recognitionSupported) {
+                      armListeningAfterTutorSpeech();
+                    }
+                    speak(`Try repeating: ${latestCoachAnalysis.retryTargetSentence}`);
+                  }}
+                  onCancelRetry={() => setRetryModeActive(false)}
+                  onSpeakText={(text, slow) =>
+                    speak(text, slow ? Math.max(0.75, profile.playbackSpeed - 0.18) : undefined)
+                  }
+                  onSaveCoachSession={handleSaveCoachSession}
+                  coachHistory={coachHistory}
+                />
+              )}
 
-        {activeView === 'progress' && (
+              {activeView === 'assessment' && (
+                <ProfileAssessmentView
+                  profile={profile}
+                  onUpdateProfile={updateProfile}
+                  onResetProgress={resetAllProgress}
+                  assessmentActive={assessmentActive}
+                  assessmentStep={assessmentStep}
+                  assessmentResponses={assessmentResponses}
+                  assessmentResult={assessmentResult}
+                  onStartAssessment={handleStartAssessment}
+                  onNextAssessmentStep={handleNextAssessmentStep}
+                  onFinishAssessment={handleFinishAssessment}
+                  onSpeakText={(text) => speak(text)}
+                />
+              )}
+            </div>
+          </div>
+        ) : (
           <ProgressDashboardView
             profile={profile}
             sessions={sessions}
@@ -679,22 +700,6 @@ export function App() {
             learnedVocabulary={learnedVocabulary}
             onLaunchRecommendation={handleLaunchRecommendation}
             onUpdateGoals={updateGoals}
-          />
-        )}
-
-        {activeView === 'assessment' && (
-          <ProfileAssessmentView
-            profile={profile}
-            onUpdateProfile={updateProfile}
-            onResetProgress={resetAllProgress}
-            assessmentActive={assessmentActive}
-            assessmentStep={assessmentStep}
-            assessmentResponses={assessmentResponses}
-            assessmentResult={assessmentResult}
-            onStartAssessment={handleStartAssessment}
-            onNextAssessmentStep={handleNextAssessmentStep}
-            onFinishAssessment={handleFinishAssessment}
-            onSpeakText={(text) => speak(text)}
           />
         )}
       </main>

@@ -1,4 +1,4 @@
-import { Mic, MicOff, Pause, Send, Volume2 } from 'lucide-react';
+import { Bot, Mic, MicOff, Pause, Send, Volume2 } from 'lucide-react';
 import type { SessionLifecycle } from '../types/tutor.ts';
 
 interface AcousticOrbProps {
@@ -35,16 +35,66 @@ export function AcousticOrb({
       ? 'state-listening'
       : 'state-idle';
 
-  const statusText = isSpeaking
-    ? 'Tutor speaking — listen naturally'
+  const statusPillLabel = isSpeaking
+    ? 'Speaking'
     : isPaused
-      ? 'Session paused'
+      ? 'Paused'
+      : isListening
+        ? 'Listening'
+        : 'Ready';
+
+  const statusText = isSpeaking
+    ? 'Aria is speaking — tap orb to interrupt'
+    : isPaused
+      ? 'Session paused — resume to speak'
       : isListening
         ? 'Listening continuously in English...'
-        : primaryPromptLabel ?? 'Tap the orb or press Space to speak';
+        : primaryPromptLabel ?? 'Tap the orb or press M to talk';
 
   return (
-    <section className="acoustic-stage" aria-label="Voice Interaction Stage">
+    <section className="acoustic-stage" aria-label="Voice Assistant Companion">
+      <div
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+          marginBottom: '14px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span
+            aria-hidden="true"
+            style={{
+              width: '28px',
+              height: '28px',
+              borderRadius: '50%',
+              background: 'rgba(45, 212, 191, 0.16)',
+              border: '1px solid var(--border-teal)',
+              display: 'grid',
+              placeItems: 'center',
+              color: 'var(--teal-300)',
+            }}
+          >
+            <Bot size={15} />
+          </span>
+          <div style={{ lineHeight: 1.2 }}>
+            <strong style={{ fontSize: '0.9rem' }}>Aria</strong>
+            <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+              English Tutor Assistant
+            </div>
+          </div>
+        </div>
+        <span
+          className={`pill ${
+            isSpeaking ? 'pill-indigo' : isListening ? 'pill-teal' : isPaused ? 'pill-amber' : ''
+          }`}
+        >
+          {statusPillLabel}
+        </span>
+      </div>
+
       <div className={`orb-wrapper ${stateClass}`}>
         <span className="orb-ring" aria-hidden="true" />
         <span className="orb-ring orb-ring-outer" aria-hidden="true" />
@@ -63,16 +113,16 @@ export function AcousticOrb({
           disabled={isPaused}
         >
           {isSpeaking ? (
-            <Volume2 size={30} aria-hidden="true" />
+            <Volume2 size={28} aria-hidden="true" />
           ) : isPaused ? (
-            <Pause size={30} aria-hidden="true" />
+            <Pause size={28} aria-hidden="true" />
           ) : isListening ? (
-            <Mic size={30} aria-hidden="true" />
+            <Mic size={28} aria-hidden="true" />
           ) : (
-            <MicOff size={28} aria-hidden="true" />
+            <MicOff size={26} aria-hidden="true" />
           )}
-          <span style={{ fontSize: '0.73rem', fontWeight: 700, letterSpacing: '0.03em' }}>
-            {isSpeaking ? 'SPEAKING' : isPaused ? 'PAUSED' : isListening ? 'LISTENING' : 'SPEAK'}
+          <span style={{ fontSize: '0.71rem', fontWeight: 700, letterSpacing: '0.04em' }}>
+            {isSpeaking ? 'SPEAKING' : isPaused ? 'PAUSED' : isListening ? 'LISTENING' : 'ASK ARIA'}
           </span>
         </button>
       </div>
@@ -92,8 +142,8 @@ export function AcousticOrb({
 
       <p
         style={{
-          margin: '10px 0 6px',
-          fontSize: '0.9rem',
+          margin: '10px 0 8px',
+          fontSize: '0.84rem',
           fontWeight: 600,
           color: isSpeaking
             ? 'var(--indigo-300)'
@@ -109,15 +159,14 @@ export function AcousticOrb({
       <div
         aria-live="polite"
         style={{
-          minHeight: '48px',
+          minHeight: '54px',
           width: '100%',
-          maxWidth: '580px',
-          padding: '10px 14px',
+          padding: '10px 12px',
           borderRadius: 'var(--radius-md)',
-          background: 'rgba(8, 11, 25, 0.72)',
+          background: 'rgba(8, 11, 25, 0.78)',
           border: '1px solid var(--border-subtle)',
           textAlign: 'center',
-          fontSize: '0.92rem',
+          fontSize: '0.88rem',
           color: liveCaption || tutorActiveText ? 'var(--text-primary)' : 'var(--text-muted)',
         }}
       >
@@ -128,8 +177,8 @@ export function AcousticOrb({
         ) : (
           <span>
             {speechSupported
-              ? 'Live spoken caption appears here while you speak.'
-              : 'Microphone speech recognition is unavailable in this browser.'}
+              ? 'Live voice transcript appears here as you speak.'
+              : 'Browser speech recognition is unavailable.'}
           </span>
         )}
       </div>
@@ -138,7 +187,7 @@ export function AcousticOrb({
         <button
           type="button"
           className="btn btn-primary"
-          style={{ marginTop: '10px', fontSize: '0.84rem', padding: '7px 14px' }}
+          style={{ marginTop: '10px', width: '100%', fontSize: '0.85rem', padding: '8px 14px' }}
           onClick={onCommitSpeechNow}
         >
           <Send size={14} aria-hidden="true" />
@@ -150,7 +199,7 @@ export function AcousticOrb({
         <button
           type="button"
           className="btn btn-secondary"
-          style={{ marginTop: '12px', fontSize: '0.84rem' }}
+          style={{ marginTop: '10px', width: '100%', fontSize: '0.84rem' }}
           onClick={onOpenFallback}
         >
           Open Voice-Free Fallback

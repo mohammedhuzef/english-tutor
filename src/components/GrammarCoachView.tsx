@@ -1,12 +1,13 @@
 import {
+  Activity,
+  AlertCircle,
+  BookMarked,
+  Bot,
   CheckCircle2,
   Mic,
   RefreshCw,
   Sparkles,
   Volume2,
-  AlertCircle,
-  BookMarked,
-  Activity,
 } from 'lucide-react';
 import type { CoachAnalysis, RetryEvaluation } from '../types/tutor.ts';
 
@@ -172,8 +173,22 @@ export function GrammarCoachView({
               </div>
             </div>
 
-            <p style={{ margin: '12px 0 0', fontSize: '0.9rem', color: 'var(--teal-300)' }}>
-              {analysis.praiseNote}
+            <p
+              className="dialogue-bubble-tutor"
+              style={{
+                margin: '14px 0 0',
+                maxWidth: '100%',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '10px',
+                fontSize: '0.9rem',
+              }}
+            >
+              <Bot size={18} color="#a5b4fc" style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+              <span>
+                <strong style={{ color: 'var(--teal-300)' }}>Aria&apos;s Coaching Note:</strong>{' '}
+                {analysis.spokenFeedback}
+              </span>
             </p>
 
             {retryEvaluation && (
