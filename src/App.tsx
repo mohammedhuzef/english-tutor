@@ -229,6 +229,7 @@ export function App() {
     isSupported: recognitionSupported,
     permissionState,
     isListening,
+    recognitionStage,
     liveCaption,
     errorMessage,
     clearError,
@@ -571,6 +572,9 @@ export function App() {
             <aside className="assistant-dock" aria-label="Voice Assistant Controls">
               <AcousticOrb
                 isListening={isListening}
+                recognitionStage={recognitionStage}
+                permissionState={permissionState}
+                errorMessage={errorMessage}
                 isSpeaking={isSpeaking}
                 sessionLifecycle={activeView === 'conversation' ? lifecycle : 'idle'}
                 liveCaption={liveCaption}
@@ -580,7 +584,7 @@ export function App() {
                 onCommitSpeechNow={flushUtterance}
                 onStopSpeaking={() => {
                   stopSpeaking();
-                  if (recognitionSupported && activeView === 'conversation' && lifecycle === 'active') {
+                  if (recognitionSupported && !(activeView === 'conversation' && lifecycle === 'paused')) {
                     startListening();
                   }
                 }}

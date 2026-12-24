@@ -1,8 +1,12 @@
-import { Bot, Mic, MicOff, Pause, Send, Volume2 } from 'lucide-react';
+import { AlertTriangle, Bot, Mic, MicOff, Pause, Send, Volume2 } from 'lucide-react';
+import type { MicPermissionState, RecognitionStage } from '../hooks/useSpeechRecognition.ts';
 import type { SessionLifecycle } from '../types/tutor.ts';
 
 interface AcousticOrbProps {
   isListening: boolean;
+  recognitionStage: RecognitionStage;
+  permissionState: MicPermissionState;
+  errorMessage: string | null;
   isSpeaking: boolean;
   sessionLifecycle: SessionLifecycle;
   liveCaption: string;
@@ -17,6 +21,9 @@ interface AcousticOrbProps {
 
 export function AcousticOrb({
   isListening,
+  recognitionStage,
+  permissionState,
+  errorMessage,
   isSpeaking,
   sessionLifecycle,
   liveCaption,
@@ -39,17 +46,23 @@ export function AcousticOrb({
     ? 'Speaking'
     : isPaused
       ? 'Paused'
-      : isListening
-        ? 'Listening'
-        : 'Ready';
+      : recognitionStage === 'hearing-speech'
+        ? 'Hearing You'
+        : isListening
+          ? 'Listening'
+          : 'Ready';
 
   const statusText = isSpeaking
     ? 'Aria is speaking — tap orb to interrupt'
     : isPaused
       ? 'Session paused — resume to speak'
-      : isListening
-        ? 'Listening continuously in English...'
-        : primaryPromptLabel ?? 'Tap the orb or press M to talk';
+      : recognitionStage === 'hearing-speech'
+        ? 'Voice detected — keep speaking naturally...'
+        : isListening
+          ? 'Microphone active — speak English now'
+          : permissionState === 'prompt' && speechSupported
+            ? 'Tap the orb to allow microphone & speak'
+            : primaryPromptLabel ?? 'Tap the orb or press M to talk';
 
   return (
     <section className="acoustic-stage" aria-label="Voice Assistant Companion">
@@ -195,15 +208,41 @@ export function AcousticOrb({
         </button>
       )}
 
-      {onOpenFallback && !speechSupported && (
-        <button
-          type="button"
-          className="btn btn-secondary"
-          style={{ marginTop: '10px', width: '100%', fontSize: '0.84rem' }}
-          onClick={onOpenFallback}
+      {(errorMessage || !speechSupported || permissionState === 'denied') && onOpenFallback && (
+        <div
+          role="alert"
+          style={{
+            marginTop: '10px',
+            width: '100%',
+            padding: '10px 12px',
+            borderRadius: 'var(--radius-sm)',
+            background: 'rgba(251, 191, 36, 0.1)',
+            border: '1px solid var(--border-amber)',
+            fontSize: '0.8rem',
+            color: 'var(--amber-300)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+          }}
         >
-          Open Voice-Free Fallback
-        </button>
+          <span style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+            <AlertTriangle size={15} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+            <span>
+              {errorMessage ||
+                (!speechSupported
+                  ? 'Web Speech Recognition is not supported in this browser.'
+                  : 'Microphone permission is blocked in your browser.')}
+            </span>
+          </span>
+          <button
+            type="button"
+            className="btn btn-warm"
+            style={{ width: '100%', fontSize: '0.82rem', padding: '7px 12px' }}
+            onClick={onOpenFallback}
+          >
+            Use Voice-Free Fallback
+          </button>
+        </div>
       )}
     </section>
   );

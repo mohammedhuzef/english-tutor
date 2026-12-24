@@ -97,4 +97,80 @@ describe('VocaLoom App integration', () => {
     });
     expect(container.textContent).toContain('Voice-First CEFR Level Assessment');
   });
+
+  it('captures spoken input via Web Speech API recognition and triggers tutor reply, plus surfaces mic errors inline', async () => {
+    const mockInstance = {
+      continuous: false,
+      interimResults: false,
+      lang: 'en-US',
+      maxAlternatives: 1,
+      onstart: null as (() => void) | null,
+      onresult: null as ((ev: unknown) => void) | null,
+      onerror: null as ((ev: { error: string }) => void) | null,
+      onend: null as (() => void) | null,
+      start: () => {
+        mockInstance.onstart?.();
+      },
+      stop: () => {
+        mockInstance.onend?.();
+      },
+      abort: () => {},
+    };
+
+    function MockSpeechRecognition() {
+      return mockInstance;
+    }
+
+    vi.stubGlobal('SpeechRecognition', MockSpeechRecognition);
+
+    root = createRoot(container);
+    await act(async () => {
+      root.render(<App />);
+    });
+
+    const orbBtn = container.querySelector('.orb-button') as HTMLButtonElement;
+    expect(orbBtn).toBeTruthy();
+
+    await act(async () => {
+      orbBtn.click();
+    });
+
+    expect(container.textContent).toContain('LISTENING');
+
+    await act(async () => {
+      mockInstance.onresult?.({
+        resultIndex: 0,
+        results: {
+          length: 1,
+          0: {
+            isFinal: true,
+            length: 1,
+            0: { transcript: 'I usually drink coffee and plan my day', confidence: 0.95 },
+          },
+        },
+      });
+    });
+
+    expect(container.textContent).toContain('I usually drink coffee and plan my day');
+
+    const sendNowBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Send Speech Now'),
+    );
+    expect(sendNowBtn).toBeTruthy();
+
+    await act(async () => {
+      sendNowBtn?.click();
+    });
+
+    expect(container.textContent).toContain('You (Spoken)');
+    expect(container.textContent).toContain('Aria · Tutor');
+
+    // Simulate a browser speech network error and ensure inline orb alert surfaces
+    await act(async () => {
+      mockInstance.onerror?.({ error: 'network' });
+    });
+
+    expect(container.textContent).toContain('network');
+    expect(container.textContent).toContain('Use Voice-Free Fallback');
+  });
 });
