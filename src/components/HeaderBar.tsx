@@ -2,6 +2,7 @@ import {
   Award,
   BarChart3,
   Bot,
+  Clock,
   Cpu,
   Flame,
   MessagesSquare,
@@ -15,6 +16,8 @@ interface HeaderBarProps {
   onSelectView: (view: AppView) => void;
   cefrLevel: CefrLevel;
   streakDays: number;
+  todayMinutes: number;
+  dailyMinutesTarget: number;
   serverStatus: ServerEngineStatus;
   useServerAi: boolean;
   onToggleServerAi: () => void;
@@ -32,6 +35,8 @@ export function HeaderBar({
   onSelectView,
   cefrLevel,
   streakDays,
+  todayMinutes,
+  dailyMinutesTarget,
   serverStatus,
   useServerAi,
   onToggleServerAi,
@@ -123,6 +128,10 @@ export function HeaderBar({
         <span className="pill pill-amber" title="Daily speaking streak">
           <Flame size={14} aria-hidden="true" />
           {streakDays}d
+        </span>
+        <span className="pill" title="Daily speaking goal progress">
+          <Clock size={13} aria-hidden="true" />
+          {todayMinutes}/{dailyMinutesTarget}m
         </span>
         {serverStatus.aiConfigured ? (
           <button

@@ -62,4 +62,14 @@ describe('grammarAnalyzer', () => {
     expect(flawedRetry.passed).toBe(false);
     expect(flawedRetry.resolvedPreviousIssues).toBe(false);
   });
+
+  it('catches despite of, redundant return back, and suggest/recommend person to', () => {
+    const result = analyzeSpokenEnglish(
+      'Despite of the rain, he suggest me to return back early.',
+    );
+
+    expect(result.correctedTranscript).toContain('Despite the rain');
+    expect(result.correctedTranscript).toContain('suggest that I return early');
+    expect(result.grammarIssues.length).toBeGreaterThanOrEqual(3);
+  });
 });

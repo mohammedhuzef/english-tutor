@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import {
   BookOpen,
   Bot,
   Clock,
   HelpCircle,
+  Lightbulb,
   Pause,
   Play,
   RotateCcw,
@@ -39,6 +41,7 @@ interface LiveConversationViewProps {
   onEndSession: () => void;
   onReplayQuestion: () => void;
   onNextQuestion: () => void;
+  onSpeakText: (text: string) => void;
   sessionCompleteBanner: string | null;
 }
 
@@ -59,9 +62,20 @@ export function LiveConversationView({
   onEndSession,
   onReplayQuestion,
   onNextQuestion,
+  onSpeakText,
   sessionCompleteBanner,
 }: LiveConversationViewProps) {
   const isIdleOrEnded = lifecycle === 'idle' || lifecycle === 'ended';
+  const [hintText, setHintText] = useState<string | null>(null);
+
+  const handleRevealHint = () => {
+    const sample =
+      subMode === 'roleplay'
+        ? `Try starting with: "${selectedRolePlay.usefulExpressions[0]}"`
+        : `You could start with: "Usually I try to ${selectedTopic.keyVocabulary[0]}, because..."`;
+    setHintText(sample);
+    onSpeakText(sample);
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -183,7 +197,7 @@ export function LiveConversationView({
               {subMode === 'topic' ? selectedTopic.title : selectedRolePlay.title}
             </span>
 
-            <div style={{ display: 'flex', gap: '6px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -197,7 +211,19 @@ export function LiveConversationView({
                 type="button"
                 className="btn btn-secondary"
                 style={{ padding: '6px 10px', fontSize: '0.8rem' }}
-                onClick={onNextQuestion}
+                onClick={handleRevealHint}
+              >
+                <Lightbulb size={14} aria-hidden="true" />
+                Hint
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ padding: '6px 10px', fontSize: '0.8rem' }}
+                onClick={() => {
+                  setHintText(null);
+                  onNextQuestion();
+                }}
               >
                 <HelpCircle size={14} aria-hidden="true" />
                 Next Prompt
@@ -208,6 +234,22 @@ export function LiveConversationView({
           <p style={{ margin: 0, fontSize: '1.02rem', fontWeight: 500, color: 'var(--text-primary)' }}>
             {activeQuestion}
           </p>
+
+          {hintText && (
+            <p
+              role="status"
+              style={{
+                margin: 0,
+                padding: '8px 10px',
+                borderRadius: '8px',
+                background: 'rgba(251, 191, 36, 0.1)',
+                color: 'var(--amber-300)',
+                fontSize: '0.84rem',
+              }}
+            >
+              {hintText}
+            </p>
+          )}
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
             <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
@@ -298,12 +340,32 @@ export function LiveConversationView({
                         )}
                         {isTutor ? 'Aria · Tutor' : 'You (Spoken)'}
                       </strong>
-                      <span>
-                        {new Date(turn.timestamp).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        {isTutor && (
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            style={{ padding: '2px 6px', fontSize: '0.74rem' }}
+                            onClick={() =>
+                              onSpeakText(
+                                turn.followUpQuestion
+                                  ? `${turn.text} ${turn.followUpQuestion}`
+                                  : turn.text,
+                              )
+                            }
+                            aria-label="Replay Aria response"
+                          >
+                            <Volume2 size={12} aria-hidden="true" />
+                            Listen
+                          </button>
+                        )}
+                        <span>
+                          {new Date(turn.timestamp).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
                     </div>
                     <p style={{ margin: 0, fontSize: '0.92rem' }}>{turn.text}</p>
                     {turn.followUpQuestion && (

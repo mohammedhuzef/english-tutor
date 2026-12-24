@@ -510,6 +510,8 @@ export function App() {
         }}
         cefrLevel={profile.cefrLevel}
         streakDays={profile.currentStreakDays}
+        todayMinutes={profile.todayMinutes}
+        dailyMinutesTarget={profile.goals.dailyMinutesTarget}
         serverStatus={serverStatus}
         useServerAi={useServerAi}
         onToggleServerAi={() => setUseServerAi((v) => !v)}
@@ -647,6 +649,7 @@ export function App() {
                   onEndSession={handleEndSession}
                   onReplayQuestion={() => speak(activeQuestion)}
                   onNextQuestion={handleNextQuestion}
+                  onSpeakText={(text) => speak(text)}
                   sessionCompleteBanner={sessionCompleteBanner}
                 />
               )}

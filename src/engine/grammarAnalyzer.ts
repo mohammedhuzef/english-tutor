@@ -277,6 +277,42 @@ const GRAMMAR_RULES: GrammarRule[] = [
     ruleTip: 'Started in the past + still true now = have been + -ing + since/for.',
     severity: 'important',
   },
+  {
+    id: 'prep-despite-of',
+    category: 'Prepositions',
+    pattern: /\bdespite\s+of\b/gi,
+    replace: () => 'despite',
+    explanation: '"Despite" never takes "of" (unlike "in spite of").',
+    ruleTip: 'Use either "despite [noun]" or "in spite of [noun]".',
+    severity: 'gentle',
+  },
+  {
+    id: 'redundant-back-again',
+    category: 'Word Order & Structure',
+    pattern: /\b(return|returned|returning)\s+back\b|\b(repeat|repeated|repeating)\s+again\b/gi,
+    replace: (_m, retVerb, repVerb) => retVerb || repVerb,
+    explanation: '"Return" already means "go/come back", and "repeat" already means "say/do again".',
+    ruleTip: 'Drop the extra "back" or "again" for crisp English.',
+    severity: 'gentle',
+  },
+  {
+    id: 'recommend-person-to',
+    category: 'Verb Tense',
+    pattern: /\b(recommend|suggest)\s+(me|him|her|us|them)\s+to\s+([a-z]+)\b/gi,
+    replace: (_m, verb, obj, action) => {
+      const subjMap: Record<string, string> = {
+        me: 'I',
+        him: 'he',
+        her: 'she',
+        us: 'we',
+        them: 'they',
+      };
+      return `${verb} that ${subjMap[obj.toLowerCase()] ?? obj} ${action}`;
+    },
+    explanation: '"Recommend" and "suggest" take a "that + subject + verb" clause (or "-ing"), not "[person] to [verb]".',
+    ruleTip: 'Say "recommend that I try" or "recommend trying".',
+    severity: 'important',
+  },
 ];
 
 const VOCAB_UPGRADES: Array<{
