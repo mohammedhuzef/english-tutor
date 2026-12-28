@@ -392,6 +392,34 @@ const VOCAB_UPGRADES: Array<{
     contextTip: 'Use "tell" when a person immediately follows the verb.',
     cefrTarget: 'A2',
   },
+  {
+    pattern: /\bvery\s+hard\b/i,
+    original: 'very hard',
+    suggestions: ['challenging', 'demanding', 'arduous'],
+    contextTip: '"Challenging" or "demanding" sounds natural in career and study stories.',
+    cefrTarget: 'B2',
+  },
+  {
+    pattern: /\bvery\s+fast\b/i,
+    original: 'very fast',
+    suggestions: ['rapidly', 'swiftly', 'briskly'],
+    contextTip: 'Using an adverb like "rapidly" adds crisp precision.',
+    cefrTarget: 'B2',
+  },
+  {
+    pattern: /\ba\s+lot\s+of\s+people\b/i,
+    original: 'a lot of people',
+    suggestions: ['many residents', 'a wide audience', 'numerous colleagues'],
+    contextTip: 'Naming who the people are makes your speaking more persuasive.',
+    cefrTarget: 'B2',
+  },
+  {
+    pattern: /\bdo\s+a\s+mistake\b/i,
+    original: 'do a mistake',
+    suggestions: ['make a mistake', 'overlook a detail', 'misstep'],
+    contextTip: 'English pairs "make" (not "do") with "mistake".',
+    cefrTarget: 'B1',
+  },
 ];
 
 const PRONUNCIATION_BANK: Array<{
@@ -446,6 +474,16 @@ const PRONUNCIATION_BANK: Array<{
       focusSound: 'Smooth American/English R & dark L',
       coachingTip: 'For /r/, curl the tongue slightly back without touching the roof of your mouth; for final /l/, raise the tongue tip gently to the ridge behind top teeth.',
       practicePhrase: 'A clear, regular routine really helps.',
+    },
+  },
+  {
+    regex: /\b(live|leave|sit|seat|feel|fill|sleep|slip|ship|sheep|read|week)\b/i,
+    tip: {
+      word: 'live / leave · sit / seat',
+      ipa: '/ɪ/ · /iː/',
+      focusSound: 'Short /ɪ/ vs. tense long /iː/',
+      coachingTip: 'For /iː/ ("leave", "seat"), smile slightly and hold the vowel cleanly. For /ɪ/ ("live", "sit"), keep your tongue relaxed and release quickly.',
+      practicePhrase: 'We still feel ready to leave this week.',
     },
   },
 ];

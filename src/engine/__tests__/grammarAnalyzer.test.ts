@@ -72,4 +72,16 @@ describe('grammarAnalyzer', () => {
     expect(result.correctedTranscript).toContain('suggest that I return early');
     expect(result.grammarIssues.length).toBeGreaterThanOrEqual(3);
   });
+
+  it('provides collocation upgrades for very hard, do a mistake, and short/long vowel drills', () => {
+    const result = analyzeSpokenEnglish(
+      'We live near a busy street and it is very hard not to do a mistake when moving very fast.',
+    );
+
+    const originals = result.vocabularyUpgrades.map((v) => v.original);
+    expect(originals).toContain('very hard');
+    expect(originals).toContain('do a mistake');
+    expect(originals).toContain('very fast');
+    expect(result.pronunciationTips.some((t) => t.word.includes('live / leave'))).toBe(true);
+  });
 });
