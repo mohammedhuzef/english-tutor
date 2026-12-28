@@ -199,6 +199,7 @@ export function evaluateUnlockedAchievements(
   tryUnlock('assessment-done', profile.assessmentCompleted);
   tryUnlock('clean-retry', Boolean(extras?.retryPassed));
   tryUnlock('streak-3', profile.currentStreakDays >= 3 || profile.longestStreakDays >= 3);
+  tryUnlock('streak-7', profile.currentStreakDays >= 7 || profile.longestStreakDays >= 7);
   tryUnlock(
     'roleplay-pro',
     sessions.filter((s) => s.mode === 'conversation').length >= 3,

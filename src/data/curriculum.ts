@@ -332,6 +332,12 @@ export const ACHIEVEMENT_DEFINITIONS: Achievement[] = [
     iconKey: 'flame',
   },
   {
+    id: 'streak-7',
+    title: 'Seven-Day Dedication',
+    description: 'Maintain an active speaking streak for 7 consecutive days.',
+    iconKey: 'flame',
+  },
+  {
     id: 'roleplay-pro',
     title: 'Scenario Navigator',
     description: 'Complete at least 3 role-play or conversation sessions.',

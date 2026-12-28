@@ -45,7 +45,7 @@ describe('assessmentEngine', () => {
     const profile = {
       ...DEFAULT_LEARNER_PROFILE,
       assessmentCompleted: true,
-      currentStreakDays: 3,
+      currentStreakDays: 7,
     };
     const { newlyUnlocked } = evaluateUnlockedAchievements(
       profile,
@@ -73,6 +73,7 @@ describe('assessmentEngine', () => {
     expect(ids).toContain('assessment-done');
     expect(ids).toContain('clean-retry');
     expect(ids).toContain('streak-3');
+    expect(ids).toContain('streak-7');
     expect(ids).toContain('vocab-collector');
   });
 });
