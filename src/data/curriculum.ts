@@ -136,6 +136,36 @@ export const TOPIC_CARDS: TopicCard[] = [
       'How would you describe its flavor to someone tasting it for the first time?',
     ],
   },
+  {
+    id: 'presenting-under-pressure',
+    title: 'Pitching an Idea Clearly',
+    category: 'Career',
+    cefrMin: 'B2',
+    description: 'Practice summarizing a proposal concisely and handling tough stakeholder questions.',
+    starterQuestion:
+      'Imagine you have two minutes to pitch a new idea to a busy team lead. What is the idea, and why does it matter right now?',
+    keyVocabulary: ['concise', 'compelling', 'priority', 'roadmap', 'trade-off'],
+    followUpAngles: [
+      'How would you answer someone who says there is not enough budget this quarter?',
+      'What single metric would prove your idea succeeded after 30 days?',
+      'How do you keep listeners engaged without rushing your delivery?',
+    ],
+  },
+  {
+    id: 'weekend-recharge',
+    title: 'Weekend Hobbies & Recharge',
+    category: 'Daily Life',
+    cefrMin: 'A2',
+    description: 'Chat effortlessly about hobbies, music, sports, and how you spend free time.',
+    starterQuestion:
+      'What is an activity or hobby that helps you completely lose track of time on weekends?',
+    keyVocabulary: ['refreshing', 'creative', 'outdoors', 'balance', 'passion'],
+    followUpAngles: [
+      'How did you first get interested in that activity?',
+      'Do you prefer doing it solo or with friends?',
+      'What is one new hobby you would love to try next year?',
+    ],
+  },
 ];
 
 export const ROLEPLAY_SCENARIOS: RolePlayScenario[] = [
@@ -217,6 +247,26 @@ export const ROLEPLAY_SCENARIOS: RolePlayScenario[] = [
       'It started about three days ago...',
       'It feels more like a dull ache than a sharp pain.',
       'Should I avoid anything specific while taking this?',
+    ],
+  },
+  {
+    id: 'apartment-maintenance',
+    title: 'Apartment Repair Request',
+    setting: 'Calling your building manager about a leaking kitchen sink.',
+    tutorPersona: 'Busy but helpful property coordinator scheduling technicians.',
+    learnerGoal: 'Explain the issue clearly, state urgency politely, and agree on a repair window.',
+    cefrMin: 'B1',
+    openingLine:
+      'Hello, Oakridge Property Management speaking. Which apartment are you calling from, and what seems to be the issue today?',
+    stagePrompts: [
+      'Thanks for letting us know right away. Is the leak steady or only happening when you run the faucet?',
+      'Our plumber has an opening tomorrow between nine and eleven, or Thursday afternoon. Which window works best for you?',
+      'Great, I have booked the technician and noted your entry preference. Anything else I can help with today?',
+    ],
+    usefulExpressions: [
+      'There is a slow leak underneath the kitchen sink...',
+      'Could someone take a look before the weekend?',
+      'Morning works better for me, and you have permission to enter.',
     ],
   },
 ];

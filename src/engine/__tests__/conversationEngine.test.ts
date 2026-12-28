@@ -3,6 +3,18 @@ import { ROLEPLAY_SCENARIOS, TOPIC_CARDS } from '../../data/curriculum.ts';
 import { generateOfflineConversationReply } from '../conversationEngine.ts';
 
 describe('conversationEngine', () => {
+  it('includes a broad curriculum of topics and role-play scenarios with valid prompts', () => {
+    expect(TOPIC_CARDS.length).toBeGreaterThanOrEqual(8);
+    expect(ROLEPLAY_SCENARIOS.length).toBeGreaterThanOrEqual(5);
+    for (const topic of TOPIC_CARDS) {
+      expect(topic.keyVocabulary.length).toBeGreaterThanOrEqual(3);
+      expect(topic.followUpAngles.length).toBeGreaterThanOrEqual(2);
+    }
+    for (const rp of ROLEPLAY_SCENARIOS) {
+      expect(rp.stagePrompts.length).toBeGreaterThanOrEqual(3);
+      expect(rp.usefulExpressions.length).toBeGreaterThanOrEqual(2);
+    }
+  });
   it('generates adaptive topic replies with follow-up questions and gentle recasting', () => {
     const reply = generateOfflineConversationReply({
       learnerUtterance: "Yesterday I didn't went out because I was tired after work.",
