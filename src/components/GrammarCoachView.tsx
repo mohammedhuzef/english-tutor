@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import {
   Activity,
   AlertCircle,
   BookMarked,
   Bot,
+  Check,
   CheckCircle2,
+  Copy,
   Mic,
   RefreshCw,
   Sparkles,
@@ -40,6 +43,20 @@ export function GrammarCoachView({
   onSaveCoachSession,
   coachHistory,
 }: GrammarCoachViewProps) {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copiedCorrected = Boolean(analysis && copiedId === analysis.id);
+
+  const handleCopyCorrected = async () => {
+    if (!analysis) return;
+    try {
+      await navigator.clipboard?.writeText(analysis.correctedTranscript);
+      setCopiedId(analysis.id);
+      setTimeout(() => setCopiedId((prev) => (prev === analysis.id ? null : prev)), 2200);
+    } catch {
+      // Clipboard unavailable in restricted contexts
+    }
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       {/* Coaching Guidance Strip */}
@@ -184,9 +201,30 @@ export function GrammarCoachView({
                 className="surface-card-elevated"
                 style={{ padding: '14px 16px', borderColor: 'var(--border-teal)' }}
               >
-                <span style={{ fontSize: '0.76rem', color: 'var(--teal-300)', textTransform: 'uppercase' }}>
-                  Natural Corrected English
-                </span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '0.76rem', color: 'var(--teal-300)', textTransform: 'uppercase' }}>
+                    Natural Corrected English
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    style={{ padding: '3px 8px', fontSize: '0.75rem' }}
+                    onClick={() => void handleCopyCorrected()}
+                    aria-label="Copy corrected English sentence"
+                  >
+                    {copiedCorrected ? (
+                      <>
+                        <Check size={13} color="#34d399" aria-hidden="true" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={13} aria-hidden="true" />
+                        Copy Corrected
+                      </>
+                    )}
+                  </button>
+                </div>
                 <p style={{ margin: '6px 0 0', fontSize: '0.98rem', fontWeight: 600 }}>
                   “{analysis.correctedTranscript}”
                 </p>
