@@ -69,7 +69,21 @@ export function LiveConversationView({
   const activeScenarioKey =
     subMode === 'topic' ? `topic:${selectedTopic.id}` : `roleplay:${selectedRolePlay.id}`;
   const [hintState, setHintState] = useState<{ key: string; text: string } | null>(null);
+  const [topicCategoryFilter, setTopicCategoryFilter] = useState<'All' | TopicCard['category']>('All');
   const visibleHintText = hintState?.key === activeScenarioKey ? hintState.text : null;
+
+  const topicCategories: Array<'All' | TopicCard['category']> = [
+    'All',
+    'Daily Life',
+    'Career',
+    'Travel',
+    'Culture & Ideas',
+    'Tech & Future',
+  ];
+  const filteredTopics =
+    topicCategoryFilter === 'All'
+      ? TOPIC_CARDS
+      : TOPIC_CARDS.filter((t) => t.category === topicCategoryFilter);
 
   const handleRevealHint = () => {
     const sample =
@@ -416,9 +430,33 @@ export function LiveConversationView({
           </span>
         </div>
 
+        {subMode === 'topic' && (
+          <div
+            role="group"
+            aria-label="Filter topic cards by category"
+            style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}
+          >
+            {topicCategories.map((cat) => {
+              const selected = topicCategoryFilter === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`pill ${selected ? 'pill-teal' : ''}`}
+                  style={{ cursor: 'pointer' }}
+                  aria-pressed={selected}
+                  onClick={() => setTopicCategoryFilter(cat)}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <div className="grid-cards">
           {subMode === 'topic'
-            ? TOPIC_CARDS.map((topic) => {
+            ? filteredTopics.map((topic) => {
                 const active = topic.id === selectedTopic.id;
                 return (
                   <button
