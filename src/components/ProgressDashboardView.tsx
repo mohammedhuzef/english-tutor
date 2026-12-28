@@ -3,12 +3,15 @@ import {
   Award,
   BookOpen,
   CalendarCheck,
+  Check,
   Clock,
+  Copy,
   Flame,
   Mic,
   Sparkles,
   Target,
   TrendingUp,
+  Volume2,
 } from 'lucide-react';
 import {
   ACHIEVEMENT_DEFINITIONS,
@@ -31,6 +34,7 @@ interface ProgressDashboardViewProps {
   learnedVocabulary: string[];
   onLaunchRecommendation: (rec: LessonRecommendation) => void;
   onUpdateGoals: (patch: Partial<LearnerProfile['goals']>) => void;
+  onSpeakText: (text: string) => void;
 }
 
 const SKILL_LABELS: Record<SkillKey, string> = {
@@ -56,9 +60,31 @@ export function ProgressDashboardView({
   learnedVocabulary,
   onLaunchRecommendation,
   onUpdateGoals,
+  onSpeakText,
 }: ProgressDashboardViewProps) {
   const [referenceTime] = useState(() => Date.now());
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const recommendations = generateLessonRecommendations(profile, sessions);
+
+  const handleCopyProgressSummary = async () => {
+    const lines = [
+      `VocaLoom Progress Summary — ${profile.name}`,
+      `CEFR Level: ${profile.cefrLevel} (${CEFR_DESCRIPTORS[profile.cefrLevel].label})`,
+      `Streak: ${profile.currentStreakDays} day(s) | XP: ${profile.xp}`,
+      `Skills: Grammar ${profile.skillScores.grammar}/100, Vocabulary ${profile.skillScores.vocabulary}/100, Fluency ${profile.skillScores.fluency}/100, Pronunciation ${profile.skillScores.pronunciation}/100`,
+      `Sessions Completed: ${sessions.length}`,
+    ];
+    if (learnedVocabulary.length > 0) {
+      lines.push(`Vocabulary Bank: ${learnedVocabulary.slice(0, 12).join(', ')}`);
+    }
+    try {
+      await navigator.clipboard?.writeText(lines.join('\n'));
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2400);
+    } catch {
+      // Clipboard unavailable in restricted browser contexts
+    }
+  };
 
   const weekSessions = sessions.filter(
     (s) => referenceTime - new Date(s.dateIso).getTime() <= 7 * 24 * 60 * 60 * 1000,
@@ -296,13 +322,21 @@ export function ProgressDashboardView({
           {learnedVocabulary.length > 0 && (
             <div style={{ marginTop: '14px' }}>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                Vocabulary Bank ({learnedVocabulary.length})
+                Vocabulary Bank ({learnedVocabulary.length}) — tap any phrase to hear it
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                 {learnedVocabulary.slice(0, 14).map((word) => (
-                  <span key={word} className="pill pill-teal">
+                  <button
+                    key={word}
+                    type="button"
+                    className="pill pill-teal"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => onSpeakText(word)}
+                    title={`Hear pronunciation of "${word}"`}
+                  >
+                    <Volume2 size={12} aria-hidden="true" />
                     {word}
-                  </span>
+                  </button>
                 ))}
               </div>
             </div>
@@ -397,13 +431,42 @@ export function ProgressDashboardView({
         </section>
 
         <section className="surface-card" style={{ padding: '18px 20px' }}>
-          <h2
-            className="display-heading"
-            style={{ margin: '0 0 12px', fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '8px' }}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '8px',
+              marginBottom: '12px',
+            }}
           >
-            <CalendarCheck size={18} color="#2dd4bf" aria-hidden="true" />
-            Saved Session Summaries
-          </h2>
+            <h2
+              className="display-heading"
+              style={{ margin: 0, fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '8px' }}
+            >
+              <CalendarCheck size={18} color="#2dd4bf" aria-hidden="true" />
+              Saved Session Summaries
+            </h2>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ padding: '6px 10px', fontSize: '0.8rem' }}
+              onClick={() => void handleCopyProgressSummary()}
+            >
+              {copiedSummary ? (
+                <>
+                  <Check size={14} color="#34d399" aria-hidden="true" />
+                  Copied Summary
+                </>
+              ) : (
+                <>
+                  <Copy size={14} aria-hidden="true" />
+                  Copy Progress Summary
+                </>
+              )}
+            </button>
+          </div>
           {sessions.length === 0 ? (
             <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
               Complete a Conversation Friend session, Grammar Coach drill, or Level Check to save persistent summaries here.

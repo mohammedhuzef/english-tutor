@@ -710,6 +710,7 @@ export function App() {
             learnedVocabulary={learnedVocabulary}
             onLaunchRecommendation={handleLaunchRecommendation}
             onUpdateGoals={updateGoals}
+            onSpeakText={(text) => speak(text)}
           />
         )}
       </main>
