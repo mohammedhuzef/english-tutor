@@ -66,6 +66,12 @@ export function ProgressDashboardView({
   const [copiedSummary, setCopiedSummary] = useState(false);
   const recommendations = generateLessonRecommendations(profile, sessions);
 
+  const unlockedCount = ACHIEVEMENT_DEFINITIONS.filter((a) => Boolean(unlockedAchievements[a.id])).length;
+  const averageScore =
+    sessions.length > 0
+      ? Math.round(sessions.reduce((sum, s) => sum + s.overallScore, 0) / sessions.length)
+      : null;
+
   const handleCopyProgressSummary = async () => {
     const lines = [
       `VocaLoom Progress Summary — ${profile.name}`,
@@ -391,9 +397,14 @@ export function ProgressDashboardView({
       {/* Achievements + Saved Session Summaries */}
       <div className="grid-two">
         <section className="surface-card" style={{ padding: '18px 20px' }}>
-          <h2 className="display-heading" style={{ margin: '0 0 12px', fontSize: '1.15rem' }}>
-            Achievements
-          </h2>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <h2 className="display-heading" style={{ margin: 0, fontSize: '1.15rem' }}>
+              Achievements
+            </h2>
+            <span className="pill pill-amber">
+              {unlockedCount} / {ACHIEVEMENT_DEFINITIONS.length} unlocked
+            </span>
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '10px' }}>
             {ACHIEVEMENT_DEFINITIONS.map((ach) => {
               const unlockedAt = unlockedAchievements[ach.id];
@@ -447,6 +458,11 @@ export function ProgressDashboardView({
             >
               <CalendarCheck size={18} color="#2dd4bf" aria-hidden="true" />
               Saved Session Summaries
+              {averageScore !== null && (
+                <span className="pill pill-teal" style={{ fontSize: '0.74rem' }}>
+                  Avg {averageScore}/100
+                </span>
+              )}
             </h2>
             <button
               type="button"
