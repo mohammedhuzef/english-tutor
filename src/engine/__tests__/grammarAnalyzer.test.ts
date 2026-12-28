@@ -84,4 +84,14 @@ describe('grammarAnalyzer', () => {
     expect(originals).toContain('very fast');
     expect(result.pronunciationTips.some((t) => t.word.includes('live / leave'))).toBe(true);
   });
+
+  it('fixes missing preposition after listen and irregular plurals childs/persons', () => {
+    const result = analyzeSpokenEnglish(
+      'The childs love to listen music with many persons nearby.',
+    );
+
+    expect(result.correctedTranscript).toContain('children');
+    expect(result.correctedTranscript).toContain('listen to music');
+    expect(result.correctedTranscript).toContain('people');
+  });
 });

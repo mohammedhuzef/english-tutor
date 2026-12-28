@@ -313,6 +313,24 @@ const GRAMMAR_RULES: GrammarRule[] = [
     ruleTip: 'Say "recommend that I try" or "recommend trying".',
     severity: 'important',
   },
+  {
+    id: 'prep-listen-to',
+    category: 'Prepositions',
+    pattern: /\b(listen|listened|listening)\s+(me|music|podcasts|radio|him|her|them|the\s+teacher)\b/gi,
+    replace: (_m, verb, obj) => `${verb} to ${obj}`,
+    explanation: '"Listen" requires the preposition "to" before the person or sound you are listening to.',
+    ruleTip: 'Always pair "listen" with "to": "listen to music" or "listen to me".',
+    severity: 'important',
+  },
+  {
+    id: 'irregular-plurals-childs',
+    category: 'Plural & Countability',
+    pattern: /\b(childs|persons)\b/gi,
+    replace: (_m, word) => (word.toLowerCase() === 'childs' ? 'children' : 'people'),
+    explanation: 'Use irregular plural forms ("children" instead of "childs", and "people" in everyday speech instead of "persons").',
+    ruleTip: 'Child -> children; person -> people.',
+    severity: 'gentle',
+  },
 ];
 
 const VOCAB_UPGRADES: Array<{
