@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MicOff, Send, X } from 'lucide-react';
 
 interface FallbackInputModalProps {
@@ -23,7 +23,20 @@ export function FallbackInputModal({
 }: FallbackInputModalProps) {
   const [text, setText] = useState('');
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
+
+  const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,18 +110,24 @@ export function FallbackInputModal({
             id="fallback-utterance"
             className="studio-input"
             rows={3}
+            autoFocus
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Type an English sentence you want the tutor to analyze or respond to..."
           />
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-            <button type="button" className="btn btn-secondary" onClick={onClose}>
-              Cancel
-            </button>
-            <button type="submit" className="btn btn-warm" disabled={!text.trim()}>
-              <Send size={15} aria-hidden="true" />
-              Send to Tutor
-            </button>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              {wordCount} {wordCount === 1 ? 'word' : 'words'} · Esc to close
+            </span>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button type="button" className="btn btn-secondary" onClick={onClose}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-warm" disabled={!text.trim()}>
+                <Send size={15} aria-hidden="true" />
+                Send to Tutor
+              </button>
+            </div>
           </div>
         </form>
 
