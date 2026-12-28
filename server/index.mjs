@@ -58,6 +58,7 @@ async function readRequestBody(req) {
 async function callOpenAiJson(systemPrompt, userPrompt) {
   const response = await fetch(`${OPENAI_BASE_URL}/chat/completions`, {
     method: 'POST',
+    signal: AbortSignal.timeout(15000),
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${OPENAI_API_KEY}`,
@@ -88,6 +89,14 @@ async function callOpenAiJson(systemPrompt, userPrompt) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://localhost:${PORT}`);
+
+  if (req.method === 'GET' && url.pathname === '/api/health') {
+    return sendJson(res, 200, {
+      ok: true,
+      service: 'english-tutor-adapter',
+      aiConfigured: Boolean(OPENAI_API_KEY),
+    });
+  }
 
   if (req.method === 'GET' && url.pathname === '/api/status') {
     return sendJson(res, 200, {
