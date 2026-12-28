@@ -4,6 +4,7 @@ import type { MicPermissionState } from '../hooks/useSpeechRecognition.ts';
 interface BrowserSupportBannerProps {
   recognitionSupported: boolean;
   synthesisSupported: boolean;
+  englishVoiceCount: number;
   permissionState: MicPermissionState;
   errorMessage: string | null;
   onDismissError: () => void;
@@ -14,6 +15,7 @@ interface BrowserSupportBannerProps {
 export function BrowserSupportBanner({
   recognitionSupported,
   synthesisSupported,
+  englishVoiceCount,
   permissionState,
   errorMessage,
   onDismissError,
@@ -105,7 +107,10 @@ export function BrowserSupportBanner({
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
             <CheckCircle2 size={15} color="#2dd4bf" aria-hidden="true" />
             <span>
-              Web Speech API ready ({permissionState === 'granted' ? 'Microphone granted' : 'Mic permission requested on start'}) · English-only voice studio
+              Web Speech API ready ({permissionState === 'granted' ? 'Microphone granted' : 'Mic permission requested on start'}) ·{' '}
+              {englishVoiceCount > 0
+                ? `${englishVoiceCount} English voice${englishVoiceCount === 1 ? '' : 's'} loaded`
+                : 'Default English voice'}
             </span>
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)' }}>

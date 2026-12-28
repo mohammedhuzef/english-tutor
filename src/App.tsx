@@ -524,6 +524,7 @@ export function App() {
       <BrowserSupportBanner
         recognitionSupported={recognitionSupported}
         synthesisSupported={synthesisSupported}
+        englishVoiceCount={voices.length}
         permissionState={permissionState}
         errorMessage={errorMessage}
         onDismissError={clearError}
