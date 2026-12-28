@@ -58,4 +58,26 @@ describe('conversationEngine', () => {
 
     expect(reply.tutorReply.toLowerCase()).toContain('english');
   });
+
+  it('recognizes target topic vocabulary and polite role-play modals', () => {
+    const topicReply = generateOfflineConversationReply({
+      learnerUtterance: 'I try to stay consistent with morning stretching so I recharge early.',
+      subMode: 'topic',
+      topic: TOPIC_CARDS[0],
+      turnIndex: 0,
+      learnerCefr: 'B1',
+      difficulty: 'intermediate',
+    });
+    expect(topicReply.tutorReply.toLowerCase()).toContain('consistent');
+
+    const rolePlayReply = generateOfflineConversationReply({
+      learnerUtterance: 'Could you move me to a courtyard room?',
+      subMode: 'roleplay',
+      rolePlay: ROLEPLAY_SCENARIOS[2],
+      turnIndex: 0,
+      learnerCefr: 'B1',
+      difficulty: 'intermediate',
+    });
+    expect(rolePlayReply.tutorReply.toLowerCase()).toContain('courteously');
+  });
 });

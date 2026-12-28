@@ -122,7 +122,10 @@ export function generateOfflineConversationReply(
   }
 
   // Topic conversation mode
-  const ack = buildTopicAck(trimmed, keyWord, band, analysis);
+  const matchedTopicVocab = topic?.keyVocabulary.find((v) =>
+    new RegExp(`\\b${v}\\b`, 'i').test(trimmed),
+  );
+  const ack = buildTopicAck(trimmed, keyWord, band, analysis, matchedTopicVocab);
   const angles = topic?.followUpAngles ?? [
     'What stands out most to you about that?',
     'How has your perspective on this changed over time?',
@@ -152,7 +155,12 @@ function buildRolePlayAck(
   recastSnippet?: string,
 ): string {
   const lower = utterance.toLowerCase();
-  if (lower.includes('thank') || lower.includes('please') || lower.includes('appreciate')) {
+  if (
+    lower.includes('thank') ||
+    lower.includes('please') ||
+    lower.includes('appreciate') ||
+    /\b(would you|could you|may i)\b/i.test(lower)
+  ) {
     return band === 'foundations'
       ? 'You are very polite—thank you for explaining clearly!'
       : 'I really appreciate how clearly and courteously you put that.';
@@ -173,6 +181,7 @@ function buildTopicAck(
   keyWord: string | null,
   band: 'foundations' | 'intermediate' | 'advanced',
   analysis: ReturnType<typeof analyzeSpokenEnglish>,
+  matchedTopicVocab?: string,
 ): string {
   const lower = utterance.toLowerCase();
 
@@ -183,6 +192,10 @@ function buildTopicAck(
       return `I see what you mean! We usually say "${firstFix.suggestedSnippet}". That is a helpful point.`;
     }
     return `That makes sense—a natural way to phrase that is "${firstFix.suggestedSnippet}".`;
+  }
+
+  if (matchedTopicVocab) {
+    return `Great use of "${matchedTopicVocab}"—it fits naturally in your sentence!`;
   }
 
   if (lower.includes('because') || lower.includes('although') || lower.includes('however')) {
