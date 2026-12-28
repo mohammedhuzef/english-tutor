@@ -697,6 +697,11 @@ export function App() {
                   onStartAssessment={handleStartAssessment}
                   onNextAssessmentStep={handleNextAssessmentStep}
                   onFinishAssessment={handleFinishAssessment}
+                  onCancelAssessment={() => {
+                    setAssessmentActive(false);
+                    stopListening(false);
+                    stopSpeaking();
+                  }}
                   onSpeakText={(text) => speak(text)}
                 />
               )}

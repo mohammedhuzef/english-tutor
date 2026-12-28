@@ -13,6 +13,7 @@ interface ProfileAssessmentViewProps {
   onStartAssessment: () => void;
   onNextAssessmentStep: () => void;
   onFinishAssessment: () => void;
+  onCancelAssessment: () => void;
   onSpeakText: (text: string) => void;
 }
 
@@ -27,10 +28,12 @@ export function ProfileAssessmentView({
   onStartAssessment,
   onNextAssessmentStep,
   onFinishAssessment,
+  onCancelAssessment,
   onSpeakText,
 }: ProfileAssessmentViewProps) {
   const currentPrompt = ASSESSMENT_PROMPTS[assessmentStep] ?? ASSESSMENT_PROMPTS[0];
   const currentResponse = assessmentResponses[assessmentStep] ?? '';
+  const progressPct = Math.round(((assessmentStep + 1) / ASSESSMENT_PROMPTS.length) * 100);
 
   return (
     <div className="grid-two">
@@ -63,6 +66,30 @@ export function ProfileAssessmentView({
 
         {assessmentActive && (
           <div className="surface-card-elevated" style={{ padding: '16px', borderColor: 'var(--border-teal)' }}>
+            <div
+              role="progressbar"
+              aria-valuenow={progressPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Level assessment progress"
+              style={{
+                height: '6px',
+                borderRadius: '999px',
+                background: 'rgba(148, 163, 255, 0.16)',
+                marginBottom: '12px',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  width: `${progressPct}%`,
+                  height: '100%',
+                  background: 'linear-gradient(90deg, var(--teal-400), var(--indigo-400))',
+                  transition: 'width 0.25s ease',
+                }}
+              />
+            </div>
+
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
               <span className="pill pill-indigo">
                 Step {assessmentStep + 1} of {ASSESSMENT_PROMPTS.length} · {currentPrompt.stepTitle}
@@ -97,7 +124,10 @@ export function ProfileAssessmentView({
               {currentResponse ? `Captured: “${currentResponse}”` : 'Tap the Voice Orb above and speak your answer...'}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+              <button type="button" className="btn btn-ghost" onClick={onCancelAssessment}>
+                Cancel Assessment
+              </button>
               {assessmentStep < ASSESSMENT_PROMPTS.length - 1 ? (
                 <button type="button" className="btn btn-primary" onClick={onNextAssessmentStep}>
                   Next Prompt
