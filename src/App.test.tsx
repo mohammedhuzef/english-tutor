@@ -65,11 +65,12 @@ describe('VocaLoom App integration', () => {
     expect(container.textContent).toContain('Aria · Tutor');
     expect(container.textContent).toContain('You (Spoken)');
 
-    // 2. Test Grammar Coach tab and Retry Correction rendering
+    // 2. Test Grammar Coach tab, starter shadowing chips, and Retry Correction rendering
     await act(async () => {
       tabs().find((t) => t.textContent?.includes('Grammar Coach'))?.click();
     });
     expect(container.textContent).toContain('Spoken Grammar & Pronunciation Lab');
+    expect(container.textContent).toContain('Yesterday I finished my project early');
 
     await act(async () => {
       fallbackOpen()?.click();
@@ -91,6 +92,7 @@ describe('VocaLoom App integration', () => {
       tabs().find((t) => t.textContent?.includes('Progress & CEFR'))?.click();
     });
     expect(container.textContent).toContain('CEFR Proficiency Ladder');
+    expect(container.textContent).toContain('Copy Progress Summary');
 
     await act(async () => {
       tabs().find((t) => t.textContent?.includes('Level Check'))?.click();

@@ -23,6 +23,12 @@ interface GrammarCoachViewProps {
   coachHistory: CoachAnalysis[];
 }
 
+const COACH_STARTER_PROMPTS = [
+  'Yesterday I finished my project early and went for an evening walk.',
+  'I am looking forward to meeting our new team leads next week.',
+  'Despite the tight deadline, we made a clear decision together.',
+];
+
 export function GrammarCoachView({
   analysis,
   isListening,
@@ -96,13 +102,27 @@ export function GrammarCoachView({
       {!analysis ? (
         <section
           className="surface-card"
-          style={{ padding: '28px 20px', textAlign: 'center', color: 'var(--text-secondary)' }}
+          style={{ padding: '26px 20px', textAlign: 'center', color: 'var(--text-secondary)' }}
         >
           <Sparkles size={28} color="#2dd4bf" style={{ marginBottom: '8px' }} aria-hidden="true" />
           <h3 style={{ margin: '0 0 6px' }}>Ready for your first spoken check</h3>
-          <p style={{ margin: '0 auto', maxWidth: '520px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-            Tap the voice orb above and say something like: <em>“Yesterday I didn&apos;t went to office because I was very tired, um, it was a big problem.”</em>
+          <p style={{ margin: '0 auto 16px', maxWidth: '540px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+            Tap <strong>Ask Aria</strong> and speak naturally—or tap any shadowing model below to hear Aria read it aloud first:
           </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: '560px', margin: '0 auto' }}>
+            {COACH_STARTER_PROMPTS.map((phrase) => (
+              <button
+                key={phrase}
+                type="button"
+                className="btn btn-secondary"
+                style={{ justifyContent: 'flex-start', textAlign: 'left', fontSize: '0.84rem', fontWeight: 500 }}
+                onClick={() => onSpeakText(phrase, true)}
+              >
+                <Volume2 size={14} color="#2dd4bf" style={{ flexShrink: 0 }} aria-hidden="true" />
+                <span>“{phrase}”</span>
+              </button>
+            ))}
+          </div>
         </section>
       ) : (
         <>

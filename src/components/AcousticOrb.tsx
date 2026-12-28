@@ -169,6 +169,12 @@ export function AcousticOrb({
         {statusText}
       </p>
 
+      {speechSupported && (
+        <p style={{ margin: '0 0 8px', fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+          Keyboard shortcut: press <kbd className="mono-text">M</kbd> to toggle mic
+        </p>
+      )}
+
       <div
         aria-live="polite"
         style={{
