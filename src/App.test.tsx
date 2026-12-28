@@ -42,7 +42,16 @@ describe('VocaLoom App integration', () => {
 
     const tabs = () => Array.from(container.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
 
-    // 1. Test Conversation Friend (Assistant Talk) fallback turn
+    // 1. Test Topic Category filter + Conversation Friend (Assistant Talk) fallback turn
+    const careerChip = Array.from(container.querySelectorAll('button')).find(
+      (b) => b.textContent === 'Career',
+    );
+    expect(careerChip).toBeTruthy();
+    await act(async () => {
+      careerChip?.click();
+    });
+    expect(container.textContent).toContain('Pitching an Idea Clearly');
+
     const fallbackOpen = () =>
       Array.from(container.querySelectorAll('button')).find((b) =>
         b.textContent?.includes('Fallback Input'),
@@ -85,19 +94,37 @@ describe('VocaLoom App integration', () => {
 
     expect(container.textContent).toContain('Natural Corrected English');
     expect(container.textContent).toContain("didn't go");
+    expect(container.textContent).toContain('Copy Corrected');
     expect(container.textContent).toContain('Retry Correction');
 
-    // 3. Test Progress & CEFR and Level Check tabs render cleanly
+    // 3. Test Progress & CEFR and Level Check start/cancel flow
     await act(async () => {
       tabs().find((t) => t.textContent?.includes('Progress & CEFR'))?.click();
     });
     expect(container.textContent).toContain('CEFR Proficiency Ladder');
     expect(container.textContent).toContain('Copy Progress Summary');
+    expect(container.textContent).toContain('/ 7 unlocked');
 
     await act(async () => {
       tabs().find((t) => t.textContent?.includes('Level Check'))?.click();
     });
     expect(container.textContent).toContain('Voice-First CEFR Level Assessment');
+
+    const startAssessBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Start Level Assessment'),
+    );
+    await act(async () => {
+      startAssessBtn?.click();
+    });
+    expect(container.textContent).toContain('Step 1 of 4');
+
+    const cancelAssessBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Cancel Assessment'),
+    );
+    await act(async () => {
+      cancelAssessBtn?.click();
+    });
+    expect(container.textContent).toContain('Start Level Assessment');
   });
 
   it('captures spoken input via Web Speech API recognition and triggers tutor reply, plus surfaces mic errors inline', async () => {
